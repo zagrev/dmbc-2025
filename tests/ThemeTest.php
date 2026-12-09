@@ -7,6 +7,7 @@ use PHPUnit\Framework\TestCase;
 final class ThemeTest extends TestCase {
 	protected function setUp(): void {
 		$GLOBALS['dmbc_theme_test_state']['enqueued'] = array();
+		$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'] = array();
 		$GLOBALS['dmbc_theme_test_state']['logged_in'] = false;
 		$GLOBALS['dmbc_theme_test_state']['current_roles'] = array();
 	}
@@ -69,10 +70,21 @@ final class ThemeTest extends TestCase {
 		$this->assertSame( $block, $filter( $block ) );
 	}
 
+	public function test_learning_tracks_link_uses_wordpress_route(): void {
+		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['render_block_data'][0]['callback'];
+		$block = array(
+			'blockName' => 'core/navigation-link',
+			'attrs'     => array( 'className' => 'dmbc-nav-learning-tracks', 'url' => '/old-learning-tracks/' ),
+		);
+
+		$this->assertSame( 'https://example.test/learning-tracks/', $filter( $block )['attrs']['url'] );
+	}
+
 	public function test_header_contains_members_submenu_with_all_six_links_in_order(): void {
 		$header = file_get_contents( dirname( __DIR__ ) . '/parts/header.html' );
 		$this->assertSame( 1, preg_match( '/<!-- wp:navigation-submenu (.*?)-->(.*?)<!-- \/wp:navigation-submenu -->/s', $header, $matches ) );
 		$this->assertStringContainsString( '"label":"Members Only"', $matches[1] );
+		$this->assertStringContainsString( '"className":"dmbc-nav-members"', $matches[1] );
 		preg_match_all( '/<!-- wp:navigation-link (\{.*?\}) \/-->/', $matches[2], $links );
 		$attributes = array_map( static fn( string $json ): array => json_decode( $json, true, 512, JSON_THROW_ON_ERROR ), $links[1] );
 		$this->assertSame( array( 'Learning Tracks', 'Song Lists', 'Member News', 'Roster', 'Admin', 'Logoff' ), array_column( $attributes, 'label' ) );
@@ -93,6 +105,10 @@ final class ThemeTest extends TestCase {
 				'media'   => 'all',
 			),
 			$GLOBALS['dmbc_theme_test_state']['enqueued'][0]
+		);
+		$this->assertSame(
+			'dmbc-2025-navigation',
+			$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'][0]['handle']
 		);
 	}
 

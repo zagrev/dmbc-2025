@@ -11,8 +11,10 @@ $GLOBALS['dmbc_theme_test_state'] = array(
 	'actions'      => array(),
 	'filters'      => array(),
 	'enqueued'     => array(),
+	'enqueued_scripts' => array(),
 	'logged_in'    => false,
 	'current_roles' => array(),
+	'options'      => array(),
 );
 
 function add_action( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
@@ -29,6 +31,17 @@ function wp_enqueue_style( string $handle, string $src = '', array $deps = array
 	$GLOBALS['dmbc_theme_test_state']['enqueued'][] = compact( 'handle', 'src', 'deps', 'version', 'media' );
 }
 
+function wp_enqueue_script( string $handle, string $src = '', array $deps = array(), string|bool|null $version = false, bool $in_footer = false ): void {
+	if ( ! isset( $GLOBALS['dmbc_theme_test_state']['enqueued_scripts'] ) ) {
+		$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'] = array();
+	}
+	$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'][] = compact( 'handle', 'src', 'deps', 'version', 'in_footer' );
+}
+
+function get_stylesheet_directory_uri(): string {
+	return 'https://example.test/wp-content/themes/dmbc-2025';
+}
+
 function get_stylesheet_uri(): string {
 	return 'https://example.test/wp-content/themes/dmbc-2025/style.css';
 }
@@ -43,6 +56,18 @@ function is_user_logged_in(): bool {
 
 function wp_get_current_user(): object {
 	return (object) array( 'roles' => $GLOBALS['dmbc_theme_test_state']['current_roles'] );
+}
+
+function get_option( string $name, mixed $default = false ): mixed {
+	return $GLOBALS['dmbc_theme_test_state']['options'][ $name ] ?? $default;
+}
+
+function wp_normalize_path( string $path ): string {
+	return str_replace( '\\', '/', $path );
+}
+
+function wp_make_link_relative( string $url ): string {
+	return preg_replace( '#^https?://[^/]+#', '', $url ) ?? $url;
 }
 
 function admin_url(): string {

@@ -39,6 +39,13 @@ function init(): void {
 				array(),
 				(string) \filemtime( \get_stylesheet_directory() . '/style.css' )
 			);
+			\wp_enqueue_script(
+				'dmbc-2025-navigation',
+				\get_stylesheet_directory_uri() . '/assets/js/header-navigation.js',
+				array(),
+				(string) \filemtime( \get_stylesheet_directory() . '/assets/js/header-navigation.js' ),
+				true
+			);
 		}
 	);
 
@@ -74,6 +81,8 @@ function init(): void {
 				$block['attrs']['url'] = \admin_url();
 			} elseif ( \in_array( 'dmbc-nav-logoff', $classes, true ) ) {
 				$block['attrs']['url'] = \wp_logout_url( \home_url( '/' ) );
+			} elseif ( \in_array( 'dmbc-nav-learning-tracks', $classes, true ) ) {
+				$block['attrs']['url'] = \home_url( '/learning-tracks/' );
 			}
 
 			return $block;
