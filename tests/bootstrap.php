@@ -13,6 +13,7 @@ $GLOBALS['dmbc_theme_test_state'] = array(
 	'enqueued'     => array(),
 	'logged_in'    => false,
 	'current_roles' => array(),
+	'options'      => array(),
 );
 
 function add_action( string $hook_name, callable $callback, int $priority = 10, int $accepted_args = 1 ): bool {
@@ -43,6 +44,18 @@ function is_user_logged_in(): bool {
 
 function wp_get_current_user(): object {
 	return (object) array( 'roles' => $GLOBALS['dmbc_theme_test_state']['current_roles'] );
+}
+
+function get_option( string $name, mixed $default = false ): mixed {
+	return $GLOBALS['dmbc_theme_test_state']['options'][ $name ] ?? $default;
+}
+
+function wp_normalize_path( string $path ): string {
+	return str_replace( '\\', '/', $path );
+}
+
+function wp_make_link_relative( string $url ): string {
+	return preg_replace( '#^https?://[^/]+#', '', $url ) ?? $url;
 }
 
 function admin_url(): string {

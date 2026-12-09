@@ -74,6 +74,20 @@ function init(): void {
 				$block['attrs']['url'] = \admin_url();
 			} elseif ( \in_array( 'dmbc-nav-logoff', $classes, true ) ) {
 				$block['attrs']['url'] = \wp_logout_url( \home_url( '/' ) );
+			} elseif ( \in_array( 'dmbc-nav-learning-tracks', $classes, true ) ) {
+				$directory = \get_option( 'song_library_directory', 'dmbc-song-library' );
+				$directory = is_string( $directory ) ? \wp_normalize_path( trim( $directory ) ) : '';
+				$directory = '' === $directory ? 'dmbc-song-library' : trim( $directory, '/' );
+
+				if ( defined( 'WP_CONTENT_DIR' ) && str_starts_with( $directory, \wp_normalize_path( WP_CONTENT_DIR ) ) ) {
+					$content_dir = rtrim( \wp_normalize_path( WP_CONTENT_DIR ), '/' );
+					$directory   = ltrim( substr( $directory, strlen( $content_dir ) ), '/' );
+				}
+
+				$encoded = implode( '/', array_map( 'rawurlencode', explode( '/', trim( $directory, '/' ) ) ) );
+				$url     = function_exists( 'content_url' ) ? \content_url( $encoded ) : '/wp-content/' . $encoded;
+				$url     = rtrim( $url, '/' ) . '/';
+				$block['attrs']['url'] = function_exists( 'wp_make_link_relative' ) ? \wp_make_link_relative( $url ) : $url;
 			}
 
 			return $block;

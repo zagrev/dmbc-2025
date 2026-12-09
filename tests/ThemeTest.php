@@ -69,6 +69,17 @@ final class ThemeTest extends TestCase {
 		$this->assertSame( $block, $filter( $block ) );
 	}
 
+	public function test_learning_tracks_link_uses_song_library_setting(): void {
+		$GLOBALS['dmbc_theme_test_state']['options']['song_library_directory'] = 'custom learning tracks';
+		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['render_block_data'][0]['callback'];
+		$block = array(
+			'blockName' => 'core/navigation-link',
+			'attrs'     => array( 'className' => 'dmbc-nav-learning-tracks', 'url' => '/old-learning-tracks/' ),
+		);
+
+		$this->assertSame( '/wp-content/custom%20learning%20tracks/', $filter( $block )['attrs']['url'] );
+	}
+
 	public function test_header_contains_members_submenu_with_all_six_links_in_order(): void {
 		$header = file_get_contents( dirname( __DIR__ ) . '/parts/header.html' );
 		$this->assertSame( 1, preg_match( '/<!-- wp:navigation-submenu (.*?)-->(.*?)<!-- \/wp:navigation-submenu -->/s', $header, $matches ) );
@@ -76,7 +87,7 @@ final class ThemeTest extends TestCase {
 		preg_match_all( '/<!-- wp:navigation-link (\{.*?\}) \/-->/', $matches[2], $links );
 		$attributes = array_map( static fn( string $json ): array => json_decode( $json, true, 512, JSON_THROW_ON_ERROR ), $links[1] );
 		$this->assertSame( array( 'Learning Tracks', 'Song Lists', 'Member News', 'Roster', 'Admin', 'Logoff' ), array_column( $attributes, 'label' ) );
-		$this->assertSame( array( '/learning-tracks/', '/songlists/', '/category/members-only/', '/members/' ), array_slice( array_column( $attributes, 'url' ), 0, 4 ) );
+		$this->assertSame( array( '/wp-content/dmbc-song-library/', '/songlists/', '/category/members-only/', '/members/' ), array_slice( array_column( $attributes, 'url' ), 0, 4 ) );
 		$this->assertSame( array_fill( 0, 6, false ), array_column( $attributes, 'isTopLevelLink' ) );
 	}
 
