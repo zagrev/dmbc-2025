@@ -136,6 +136,16 @@ final class ThemeTest extends TestCase {
 		$this->assertStringContainsString( '"label":"Members Only"', $header );
 	}
 
+	public function test_event_templates_use_theme_parts_and_events_calendar_views(): void {
+		foreach ( array( 'archive-events', 'single-event' ) as $view ) {
+			$template = file_get_contents( dirname( __DIR__ ) . '/templates/' . $view . '.html' );
+			$this->assertMatchesRegularExpression(
+				'/<!-- wp:template-part \{"slug":"header"\} \/-->\\s*<!-- wp:tec\/' . preg_quote( $view, '/' ) . ' \/-->\\s*<!-- wp:template-part \{"slug":"footer"\} \/-->/',
+				$template
+			);
+		}
+	}
+
 	private function render_members_link( string $content = '<a href="/account/">Members Only</a>' ): string {
 		$block = array( 'attrs' => array( 'label' => 'Members Only' ) );
 		return $this->navigation_filter()( $content, $block );
