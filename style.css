@@ -82,6 +82,14 @@ body {
 	color: var(--dmbc-white);
 }
 
+.dmbc-nav-members.is-open > .wp-block-navigation__submenu-container {
+	visibility: visible;
+	opacity: 1;
+	overflow: visible;
+	width: auto;
+	height: auto;
+}
+
 .dmbc-nav .wp-block-navigation__responsive-container.is-menu-open {
 	padding: 1.8rem;
 	font-size: var(--dmbc-paragraph-size);
@@ -107,12 +115,17 @@ body {
 	background: var(--dmbc-link-blue-dark);
 }
 
+.dmbc-header-cta {
+	flex-shrink: 0;
+}
+
 .dmbc-header-cta .wp-block-button__link {
 	font-size: var(--dmbc-paragraph-size);
 	background: transparent;
 	color: var(--dmbc-white);
 	line-height: 1.4;
 	padding: 0;
+	white-space: nowrap;
 }
 
 .dmbc-button-outline .wp-block-button__link {

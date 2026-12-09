@@ -11,6 +11,7 @@ $GLOBALS['dmbc_theme_test_state'] = array(
 	'actions'      => array(),
 	'filters'      => array(),
 	'enqueued'     => array(),
+	'enqueued_scripts' => array(),
 	'logged_in'    => false,
 	'current_roles' => array(),
 	'options'      => array(),
@@ -28,6 +29,17 @@ function add_filter( string $hook_name, callable $callback, int $priority = 10, 
 
 function wp_enqueue_style( string $handle, string $src = '', array $deps = array(), string|bool|null $version = false, string $media = 'all' ): void {
 	$GLOBALS['dmbc_theme_test_state']['enqueued'][] = compact( 'handle', 'src', 'deps', 'version', 'media' );
+}
+
+function wp_enqueue_script( string $handle, string $src = '', array $deps = array(), string|bool|null $version = false, bool $in_footer = false ): void {
+	if ( ! isset( $GLOBALS['dmbc_theme_test_state']['enqueued_scripts'] ) ) {
+		$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'] = array();
+	}
+	$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'][] = compact( 'handle', 'src', 'deps', 'version', 'in_footer' );
+}
+
+function get_stylesheet_directory_uri(): string {
+	return 'https://example.test/wp-content/themes/dmbc-2025';
 }
 
 function get_stylesheet_uri(): string {
