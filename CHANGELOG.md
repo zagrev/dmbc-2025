@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.0.7 - 2026-12-10
+
+- da8a9e1 chore: release v1.0.7
+- 35de6fa Merge pull request #7 from zagrev/merge-req-test
+- e2502e1 added changelog, added changelog generation to release
 - 1caa6d8 changed menu to go to /events
 
 ## 1.0.6 - 2026-12-09
