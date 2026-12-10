@@ -35,6 +35,21 @@ jobs:
         run: composer lint
       - name: Run unit tests
         run: composer test
+      - name: Check out current release tooling
+        if: github.event_name == 'release'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: release-tooling
+      - name: Test changelog generation
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "release" ]; then
+            node --test release-tooling/tests/update-changelog.test.js
+          else
+            node --test tests/update-changelog.test.js
+          fi
 
   prepare-release:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.merged == true)
@@ -59,7 +74,7 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             VERSION="$CURRENT_VERSION"
           else
-            LATEST_TAG=$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)
+            LATEST_TAG=$(git tag --list --merged main 'v[0-9]*' --sort=-version:refname | head -n 1)
             LATEST_VERSION="${LATEST_TAG#v}"
             if [ -z "$LATEST_TAG" ]; then
               LATEST_VERSION="$CURRENT_VERSION"
@@ -99,6 +114,9 @@ jobs:
       (github.event_name == 'release' || needs.prepare-release.result == 'success')
     needs: [test, prepare-release]
     runs-on: ubuntu-latest
+    concurrency:
+      group: theme-release-${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -106,6 +124,43 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
+          fetch-depth: 0
+      - name: Update changelog on main
+        env:
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
+        run: |
+          for attempt in 1 2 3; do
+            git fetch --tags origin main:refs/remotes/origin/main
+            base=$(git rev-parse refs/remotes/origin/main)
+            worktree="$RUNNER_TEMP/changelog-main-$attempt"
+            git worktree add "$worktree" "$base"
+            (
+              cd "$worktree"
+              node scripts/update-changelog.js "$TAG" refs/remotes/origin/main > CHANGELOG.md
+              git add CHANGELOG.md
+              if ! git diff --cached --quiet -- CHANGELOG.md; then
+                git -c user.name="github-actions[bot]" \
+                  -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                  commit -m "chore: update changelog for ${TAG}"
+              fi
+            )
+            if git -C "$worktree" diff --quiet "$base" HEAD -- CHANGELOG.md; then
+              cp "$worktree/CHANGELOG.md" "$GITHUB_WORKSPACE/CHANGELOG.md"
+              exit 0
+            fi
+            if git -C "$worktree" push origin HEAD:refs/heads/main; then
+              cp "$worktree/CHANGELOG.md" "$GITHUB_WORKSPACE/CHANGELOG.md"
+              exit 0
+            fi
+            git fetch --tags origin main:refs/remotes/origin/main
+            if [ "$(git rev-parse refs/remotes/origin/main)" = "$base" ]; then
+              echo "Failed to push the changelog to main." >&2
+              exit 1
+            fi
+            echo "Main changed during the changelog update; retrying."
+          done
+          echo "Unable to update the changelog after three attempts." >&2
+          exit 1
       - name: Set up PHP and Composer
         uses: shivammathur/setup-php@v2
         with:
@@ -116,7 +171,7 @@ jobs:
       - name: Build installable ZIP
         run: |
           mkdir -p package/dmbc-2025 dist
-          cp style.css theme.json functions.php README.md package/dmbc-2025/
+          cp style.css theme.json functions.php README.md CHANGELOG.md package/dmbc-2025/
           cp -R assets parts templates package/dmbc-2025/
           cp -R vendor package/dmbc-2025/
           (cd package && zip -qr "$GITHUB_WORKSPACE/dist/dmbc-2025.zip" dmbc-2025)

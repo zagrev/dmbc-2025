@@ -1,0 +1,52 @@
+# Changelog
+
+## Unreleased
+
+- 1caa6d8 changed menu to go to /events
+
+## 1.0.6 - 2026-12-09
+
+- 16118b2 chore: release v1.0.6
+- c242986 Merge pull request #6 from zagrev/fix-event-pages
+- 0ccf4a9 updated events pages
+
+## 1.0.5 - 2026-12-09
+
+- 9e15b6c chore: release v1.0.5
+- 4115dcf Merge pull request #5 from zagrev/make-learning-track-link-point-to-content
+- ead8c36 fixed learning tracks navigation, menu clicking (for touch screens), keep donate wod from wrapping
+- 8186142 made learning tracks link use the value from the dmbc-tools plugin for the song library
+
+## 1.0.4 - 2026-10-13
+
+- ad36248 chore: release v1.0.4
+- 44aaaed Merge pull request #4 from zagrev/update-footer
+- e7ae8b5 made tagline closer to site title in footer
+- 9d079af updated footer to include social media icons
+
+## 1.0.3 - 2026-10-12
+
+- 8cd4622 chore: release v1.0.3
+- 14092ec Merge pull request #3 from zagrev/add-members-only-menu
+- ddc1494 fixed unit test
+- 13c5a52 updated menu, added wordpress stubs
+
+## 1.0.2 - 2026-10-09
+
+- 78e1a38 chore: release v1.0.2
+- b67de4d Merge pull request #2 from zagrev/add-members-only-menu
+- 4abce59 removed url for members only menu
+- adf3d89 added members only sub-menu
+- 9e8a9bc standardized the button styles
+
+## 1.0.1 - 2026-10-08
+
+- 7b7e84b chore: release v1.0.1
+- d9b5492 Merge pull request #1 from zagrev/format-code
+- e61a013 formatted functions.php
+- e58156d modified min versions, added tagging and publish on merge to main
+- cef562c removed requirement for "release"
+- 87ebd42 updated allowed php versions >= 8.4
+- 6932289 improved style consistency
+- 56cb2b6 removed unit test cache dir, added .gitignore
+- b063801 new theme based on wordpress 2025
