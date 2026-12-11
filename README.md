@@ -29,6 +29,8 @@ Install the development dependency with `composer install`, then run `composer t
 
 ## GitHub Actions
 
+The active theme checks GitHub releases for updates every 12 hours and through WordPress's theme update screens. Newer versions appear under **Appearance > Themes** and **Dashboard > Updates**. Updates use the release ZIP containing runtime dependencies; run `composer install --no-dev` when installing from source to enable the updater.
+
 Pull requests and pushes to `main` run PHP lint and the unit tests on PHP 8.4, and 8.5. Publishing a GitHub Release runs the same checks, installs production dependencies, then attaches a versioned archive such as `dmbc-2025-v1.0.7.zip`. The ZIP contains the theme and its updater dependency in a `dmbc-2025/` directory and can be installed from **Appearance > Themes > Add New > Upload Theme**. Install Twenty Twenty-Five before activating the child theme.
 
 After validation, release packaging regenerates `CHANGELOG.md` from version tags and commit messages reachable from `main`, commits changes to `main`, and includes the same changelog in the ZIP. Automated changelog-update commits are omitted. Release tags outside `main` are rejected. The workflow token must be allowed to push to `main`, including through any branch protection rules.
