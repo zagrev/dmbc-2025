@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.8 - 2026-12-11
+
+- 1c6cece chore: release v1.0.8
+- aa5d2c2 Merge pull request #8 from zagrev/add-version-to-release-zip
+- 0426cec add the version number to the release zip
+
 ## 1.0.7 - 2026-12-10
 
 - da8a9e1 chore: release v1.0.7
