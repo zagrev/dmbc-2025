@@ -169,18 +169,23 @@ jobs:
       - name: Install runtime dependencies
         run: composer install --no-dev --no-interaction --prefer-dist --no-progress
       - name: Build installable ZIP
+        id: build
+        env:
+          TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
         run: |
           mkdir -p package/dmbc-2025 dist
           cp style.css theme.json functions.php README.md CHANGELOG.md package/dmbc-2025/
           cp -R assets parts templates package/dmbc-2025/
           cp -R vendor package/dmbc-2025/
-          (cd package && zip -qr "$GITHUB_WORKSPACE/dist/dmbc-2025.zip" dmbc-2025)
-          unzip -l dist/dmbc-2025.zip
+          ZIP_FILE="dmbc-2025-${TAG}.zip"
+          (cd package && zip -qr "$GITHUB_WORKSPACE/dist/$ZIP_FILE" dmbc-2025)
+          echo "zip_file=$ZIP_FILE" >> "$GITHUB_OUTPUT"
+          unzip -l "dist/$ZIP_FILE"
       - name: Attach ZIP to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
           name: ${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
           generate_release_notes: true
-          files: dist/dmbc-2025.zip
+          files: dist/${{ steps.build.outputs.zip_file }}
           fail_on_unmatched_files: true
