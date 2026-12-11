@@ -117,6 +117,20 @@ final class ThemeTest extends TestCase {
 		$this->assertArrayNotHasKey( 'update_checker', $GLOBALS );
 	}
 
+	public function test_theme_registers_scheduled_updates_with_wordpress_theme_updates(): void {
+		$filters = $GLOBALS['dmbc_theme_test_state']['filters'];
+		$checker = $filters['site_transient_update_themes'][0]['callback'][0];
+
+		$this->assertInstanceOf( \YahnisElsts\PluginUpdateChecker\v5p7\Vcs\ThemeUpdateChecker::class, $checker );
+		$this->assertSame( 'dmbc-2025', $GLOBALS['dmbc_theme_test_state']['updater_stylesheet'] );
+		$this->assertArrayNotHasKey( 'site_transient_update_plugins', $filters );
+		$this->assertNotEmpty( $GLOBALS['dmbc_theme_test_state']['actions']['load-themes.php'] );
+		$this->assertSame(
+			'twicedaily',
+			$GLOBALS['dmbc_theme_test_state']['scheduled'][ $checker->getUniqueName( 'cron_check_updates' ) ]['recurrence']
+		);
+	}
+
 	public function test_manrope_is_registered_and_bundled(): void {
 		$theme = json_decode( file_get_contents( dirname( __DIR__ ) . '/theme.json' ), true, 512, JSON_THROW_ON_ERROR );
 		$families = $theme['settings']['typography']['fontFamilies'];

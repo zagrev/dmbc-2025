@@ -5,7 +5,7 @@ declare(strict_types=1);
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 }
-define( 'DMBC_THEME_TESTING', true );
+define( 'WP_DEBUG', false );
 
 $GLOBALS['dmbc_theme_test_state'] = array(
 	'actions'      => array(),
@@ -81,6 +81,36 @@ function home_url( string $path = '' ): string {
 function wp_logout_url( string $redirect = '' ): string {
 	$GLOBALS['dmbc_theme_test_state']['logout_redirect'] = $redirect;
 	return 'https://example.test/wp-login.php?action=logout&_wpnonce=test-logout-nonce';
+}
+
+function wp_parse_url( string $url, int $component = -1 ): mixed {
+	return parse_url( $url, $component );
+}
+
+function wp_get_theme( string $stylesheet ): object {
+	$GLOBALS['dmbc_theme_test_state']['updater_stylesheet'] = $stylesheet;
+	return new stdClass();
+}
+
+function wp_next_scheduled( string $hook ): bool {
+	return false;
+}
+
+function wp_rand( int $min, int $max ): int {
+	return $min;
+}
+
+function apply_filters( string $hook, mixed $value ): mixed {
+	return $value;
+}
+
+function wp_schedule_event( int $timestamp, string $recurrence, string $hook ): bool {
+	$GLOBALS['dmbc_theme_test_state']['scheduled'][ $hook ] = compact( 'timestamp', 'recurrence' );
+	return true;
+}
+
+function did_action( string $hook ): int {
+	return 0;
 }
 
 require_once dirname( __DIR__ ) . '/functions.php';

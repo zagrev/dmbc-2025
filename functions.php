@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 namespace Dmbc\DaytonMetro2025;
 
-use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\PluginUpdateChecker;
+use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\ThemeUpdateChecker;
 use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\GitHubApi;
 
 /**
@@ -24,10 +24,10 @@ function init(): void {
 		require_once $autoload;
 	}
 
-	if ( ! \defined( 'DMBC_THEME_TESTING' ) && \class_exists( PluginUpdateChecker::class ) && \class_exists( GitHubApi::class ) ) {
+	if ( \class_exists( ThemeUpdateChecker::class ) && \class_exists( GitHubApi::class ) ) {
 		$github_api = new GitHubApi( 'https://github.com/zagrev/dmbc-2025' );
 		$github_api->enableReleaseAssets();
-		$update_checker = new PluginUpdateChecker( $github_api, __FILE__ );
+		$update_checker = new ThemeUpdateChecker( $github_api, \basename( __DIR__ ), 'dmbc-2025' );
 	}
 
 	\add_action(
