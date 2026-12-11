@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.0.9 - 2026-12-11
+
+- cc404de chore: release v1.0.9
+- 8304a32 Merge pull request #9 from zagrev/make-update-work
+- 4f03355 fixed updater to perform theme updates
+
 ## 1.0.8 - 2026-12-11
 
 - 1c6cece chore: release v1.0.8
