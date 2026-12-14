@@ -13,6 +13,10 @@ This folder belongs at `wp-content/themes/dmbc-2025`. Activate **Dayton Metro Ch
 
 The front page reproduces the public site's welcome, upcoming-events link, member invitation, rehearsal details, and recent news sections. Update the navigation destinations in `parts/header.html` and `parts/footer.html` if the site's page slugs differ. Recent news is populated from WordPress posts. The included chorus logo is stored in `assets/dayton-metro-logo.jpg`.
 
+## Font sizes
+
+The Medium preset in `theme.json` is the font-size baseline, defined as `12pt` (16 CSS pixels). All other theme presets, body text, and stylesheet font sizes scale from it. Change Medium to resize the typography while preserving its proportions; spacing and layout dimensions remain independent.
+
 ## Members Only navigation
 
 The header includes a native WordPress dropdown for **Members Only**, visible only to logged-in users with the `um_member` role. Its links are **Learning Tracks** (`/learning-tracks/`), **Song Lists** (`/song-lists/`), **Member News** (`/member-news/`), **Roster** (`/roster/`), **Admin**, and **Logoff**. Admin uses the site's WordPress dashboard URL; Logoff uses a nonce-protected WordPress logout URL and redirects to the homepage.
