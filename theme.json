@@ -46,12 +46,12 @@
 				{ "name": "Editorial Serif", "slug": "editorial-serif", "fontFamily": "Georgia, 'Times New Roman', serif" }
 			],
 			"fontSizes": [
-				{ "name": "Small", "slug": "small", "size": "14px" },
-				{ "name": "Medium", "slug": "medium", "size": "16px" },
-				{ "name": "Large", "slug": "large", "size": "20px" },
-				{ "name": "Extra Large", "slug": "x-large", "size": "32px" },
-				{ "name": "Extra Extra Large", "slug": "xx-large", "size": "2.15rem" },
-				{ "name": "Display", "slug": "display", "size": "60px" }
+				{ "name": "Small", "slug": "small", "size": "calc(var(--wp--preset--font-size--medium) * 0.875)" },
+				{ "name": "Medium", "slug": "medium", "size": "12pt" },
+				{ "name": "Large", "slug": "large", "size": "calc(var(--wp--preset--font-size--medium) * 1.25)" },
+				{ "name": "Extra Large", "slug": "x-large", "size": "calc(var(--wp--preset--font-size--medium) * 2)" },
+				{ "name": "Extra Extra Large", "slug": "xx-large", "size": "calc(var(--wp--preset--font-size--medium) * 2.15)" },
+				{ "name": "Display", "slug": "display", "size": "calc(var(--wp--preset--font-size--medium) * 3.75)" }
 			]
 		}
 	},
@@ -69,7 +69,7 @@
 		},
 		"typography": {
 			"fontFamily": "var:preset|font-family|manrope",
-			"fontSize": "20px",
+			"fontSize": "var:preset|font-size|large",
 			"fontWeight": "400",
 			"lineHeight": "1.65"
 		},
