@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.0.10 - 2026-12-14
+
+- ca6acfd chore: release v1.0.10
+- 3da68ca Merge pull request #10 from zagrev/fix-header-sizes
+- 9aa246c made all fonts based off default (medium) font
+- 93d43a0 fix header sizes
+
 ## 1.0.9 - 2026-12-11
 
 - cc404de chore: release v1.0.9
