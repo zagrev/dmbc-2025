@@ -50,6 +50,7 @@
 				{ "name": "Medium", "slug": "medium", "size": "16px" },
 				{ "name": "Large", "slug": "large", "size": "20px" },
 				{ "name": "Extra Large", "slug": "x-large", "size": "32px" },
+				{ "name": "Extra Extra Large", "slug": "xx-large", "size": "2.15rem" },
 				{ "name": "Display", "slug": "display", "size": "60px" }
 			]
 		}
