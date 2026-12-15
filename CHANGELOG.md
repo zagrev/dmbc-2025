@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 1.2 - 2026-12-15
+
+- 09d107d Merge pull request #11 from zagrev/move-styling-to-theme
+- 3455123 moved all funcitonality to dmbc-tools
+
 ## 1.0.10 - 2026-12-14
 
 - ca6acfd chore: release v1.0.10
