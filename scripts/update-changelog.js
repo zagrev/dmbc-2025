@@ -17,7 +17,7 @@ function commits( range ) {
 		return { hash, author, subject };
 	} ).filter( ( commit ) => ! (
 		commit.author === 'github-actions[bot]' &&
-		/^chore: update changelog for v\d+\.\d+\.\d+$/.test( commit.subject )
+		/^chore: update changelog for v\d+\.\d+(?:\.\d+)?$/.test( commit.subject )
 	) ).map( ( commit ) => `- ${commit.hash} ${commit.subject}` );
 }
 
@@ -34,13 +34,13 @@ function isAncestor( ancestor, descendant ) {
 }
 
 function generate( releaseTag, mainRef ) {
-	if ( ! /^v\d+\.\d+\.\d+$/.test( releaseTag ) ) {
-		throw new Error( 'Release tag must have the form vMAJOR.MINOR.PATCH.' );
+	if ( ! /^v\d+\.\d+(?:\.\d+)?$/.test( releaseTag ) ) {
+		throw new Error( 'Release tag must have the form vMAJOR.MINOR or vMAJOR.MINOR.PATCH.' );
 	}
 
 	const tags = git( 'tag', '--list', '--merged', mainRef, '--sort=-version:refname' )
 		.split( '\n' )
-		.filter( ( tag ) => /^v\d+\.\d+\.\d+$/.test( tag ) );
+		.filter( ( tag ) => /^v\d+\.\d+(?:\.\d+)?$/.test( tag ) );
 	if ( ! tags.includes( releaseTag ) ) {
 		throw new Error( `Release tag ${releaseTag} is not reachable from ${mainRef}.` );
 	}

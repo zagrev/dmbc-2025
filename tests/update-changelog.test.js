@@ -71,6 +71,23 @@ test( 'rejects invalid tags and release tags absent from main', ( t ) => {
 	assert.match( generate( 'latest' ).stderr, /vMAJOR\.MINOR\.PATCH/ );
 } );
 
+test( 'supports two-part releases and ignores their automation commits', ( t ) => {
+	const { git, commit, generate } = fixture( t );
+	commit( 'initial release' );
+	git( 'tag', 'v1.0.10' );
+	const change = commit( 'update theme presentation' );
+	git( 'tag', 'v1.2' );
+	const before = generate( 'v1.2' );
+	assert.equal( before.status, 0, before.stderr );
+	assert.match( before.stdout, new RegExp( `## 1\\.2 - \\d{4}-\\d{2}-\\d{2}\\n\\n- ${change} update theme presentation` ) );
+	assert.match( before.stdout, /## 1\.0\.10 -/ );
+	git( 'config', 'user.name', 'github-actions[bot]' );
+	commit( 'chore: update changelog for v1.2' );
+	const after = generate( 'v1.2' );
+	assert.equal( after.status, 0, after.stderr );
+	assert.equal( after.stdout, before.stdout );
+} );
+
 test( 'rejects version tags whose ancestry is out of order', ( t ) => {
 	const { git, commit, generate } = fixture( t );
 	commit( 'first' );

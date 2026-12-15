@@ -114,3 +114,27 @@ function did_action( string $hook ): int {
 }
 
 require_once dirname( __DIR__ ) . '/functions.php';
+function wp_get_global_stylesheet(): string {
+	return ':root { --wp--preset--font-size--medium: 12pt; }';
+}
+
+function wp_kses_uri_attributes(): array {
+	return array( 'href', 'src', 'poster' );
+}
+
+$wordpress_root = getenv( 'WP_CORE_DIR' ) ?: dirname( __DIR__, 4 );
+if ( is_readable( $wordpress_root . '/wp-includes/html-api/class-wp-html-tag-processor.php' ) ) {
+	foreach ( array(
+		'class-wp-token-map.php',
+		'utf8.php',
+		'html-api/html5-named-character-references.php',
+		'html-api/class-wp-html-attribute-token.php',
+		'html-api/class-wp-html-span.php',
+		'html-api/class-wp-html-doctype-info.php',
+		'html-api/class-wp-html-text-replacement.php',
+		'html-api/class-wp-html-decoder.php',
+		'html-api/class-wp-html-tag-processor.php',
+	) as $core_file ) {
+		require_once $wordpress_root . '/wp-includes/' . $core_file;
+	}
+}

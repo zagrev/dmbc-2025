@@ -12,6 +12,8 @@ namespace Dmbc\DaytonMetro2025;
 use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\ThemeUpdateChecker;
 use YahnisElsts\PluginUpdateChecker\v5p7\Vcs\GitHubApi;
 
+require_once __DIR__ . '/includes/dmbc-tools.php';
+
 /**
  * Register the theme specifics.
  *
@@ -39,55 +41,13 @@ function init(): void {
 				array(),
 				(string) \filemtime( \get_stylesheet_directory() . '/style.css' )
 			);
-			\wp_enqueue_script(
-				'dmbc-2025-navigation',
-				\get_stylesheet_directory_uri() . '/assets/js/header-navigation.js',
-				array(),
-				(string) \filemtime( \get_stylesheet_directory() . '/assets/js/header-navigation.js' ),
-				true
-			);
 		}
 	);
 
-	$members_visibility = static function ( string $block_content, array $block ): string {
-		if ( \is_user_logged_in() && 'Login' === ( $block['attrs']['label'] ?? '' ) ) {
-			return '';
-		}
-		if ( 'Members Only' === ( $block['attrs']['label'] ?? '' ) ) {
+	\add_action( 'wp_enqueue_scripts', __NAMESPACE__ . '\enqueue_tools_styles' );
+	\add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_tools_admin_styles' );
+	\add_filter( 'dmbc_tools_email_html', __NAMESPACE__ . '\style_tools_email' );
 
-			if ( ! \is_user_logged_in() ) {
-				return '';
-			}
-
-			return \in_array( 'um_member', \wp_get_current_user()->roles, true ) ? $block_content : '';
-		}
-
-		return $block_content;
-	};
-
-	foreach ( array( 'core/navigation-link', 'core/navigation-submenu' ) as $block_name ) {
-		\add_filter( 'render_block_' . $block_name, $members_visibility, 10, 2 );
-	}
-
-	\add_filter(
-		'render_block_data',
-		static function ( array $block ): array {
-			if ( 'core/navigation-link' !== ( $block['blockName'] ?? '' ) ) {
-				return $block;
-			}
-
-			$classes = \preg_split( '/\s+/', \trim( $block['attrs']['className'] ?? '' ) );
-			if ( \in_array( 'dmbc-nav-admin', $classes, true ) ) {
-				$block['attrs']['url'] = \admin_url();
-			} elseif ( \in_array( 'dmbc-nav-logoff', $classes, true ) ) {
-				$block['attrs']['url'] = \wp_logout_url( \home_url( '/' ) );
-			} elseif ( \in_array( 'dmbc-nav-learning-tracks', $classes, true ) ) {
-				$block['attrs']['url'] = \home_url( '/learning-tracks/' );
-			}
-
-			return $block;
-		}
-	);
 }
 
 init();

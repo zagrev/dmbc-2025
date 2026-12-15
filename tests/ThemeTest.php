@@ -12,74 +12,6 @@ final class ThemeTest extends TestCase {
 		$GLOBALS['dmbc_theme_test_state']['current_roles'] = array();
 	}
 
-	public function test_members_only_link_is_hidden_for_guests(): void {
-		$this->assertSame( '', $this->render_members_link() );
-	}
-
-	public function test_members_only_link_is_hidden_for_logged_in_non_members(): void {
-		$GLOBALS['dmbc_theme_test_state']['logged_in'] = true;
-		$GLOBALS['dmbc_theme_test_state']['current_roles'] = array( 'subscriber' );
-
-		$this->assertSame( '', $this->render_members_link() );
-	}
-
-	public function test_members_only_link_is_visible_for_logged_in_members(): void {
-		$GLOBALS['dmbc_theme_test_state']['logged_in'] = true;
-		$GLOBALS['dmbc_theme_test_state']['current_roles'] = array( 'um_member' );
-		$link = '<a href="/account/">Members Only</a>';
-
-		$this->assertSame( $link, $this->render_members_link( $link ) );
-	}
-
-	public function test_other_navigation_links_are_not_filtered(): void {
-		$block = array( 'attrs' => array( 'label' => 'About Us' ) );
-		$content = '<a href="/about-us/">About Us</a>';
-
-		$this->assertSame( $content, $this->navigation_filter()( $content, $block ) );
-	}
-
-	public function test_members_only_submenu_preserves_member_visibility(): void {
-		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['render_block_core/navigation-submenu'][0]['callback'];
-		$block = array( 'attrs' => array( 'label' => 'Members Only' ) );
-		$content = '<li>Members Only<ul><li>Learning Tracks</li></ul></li>';
-
-		$this->assertSame( '', $filter( $content, $block ) );
-		$GLOBALS['dmbc_theme_test_state']['logged_in'] = true;
-		$GLOBALS['dmbc_theme_test_state']['current_roles'] = array( 'subscriber' );
-		$this->assertSame( '', $filter( $content, $block ) );
-		$GLOBALS['dmbc_theme_test_state']['current_roles'] = array( 'um_member' );
-		$this->assertSame( $content, $filter( $content, $block ) );
-		$this->assertSame( $content, $filter( $content, array( 'attrs' => array( 'label' => 'About Us' ) ) ) );
-	}
-
-	public function test_admin_and_logoff_links_use_wordpress_urls(): void {
-		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['render_block_data'][0]['callback'];
-		$block = array(
-			'blockName' => 'core/navigation-link',
-			'attrs'     => array( 'className' => 'custom-class dmbc-nav-admin', 'url' => '/wp-admin/' ),
-		);
-		$this->assertSame( admin_url(), $filter( $block )['attrs']['url'] );
-		$block['attrs']['className'] = 'dmbc-nav-logoff custom-class';
-		$result = $filter( $block );
-		$this->assertStringContainsString( 'action=logout&_wpnonce=test-logout-nonce', $result['attrs']['url'] );
-		$this->assertSame( home_url( '/' ), $GLOBALS['dmbc_theme_test_state']['logout_redirect'] );
-		$block['attrs']['className'] = 'ordinary-link';
-		$this->assertSame( $block, $filter( $block ) );
-		$block['blockName'] = 'core/group';
-		$block['attrs']['className'] = 'dmbc-nav-logoff';
-		$this->assertSame( $block, $filter( $block ) );
-	}
-
-	public function test_learning_tracks_link_uses_wordpress_route(): void {
-		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['render_block_data'][0]['callback'];
-		$block = array(
-			'blockName' => 'core/navigation-link',
-			'attrs'     => array( 'className' => 'dmbc-nav-learning-tracks', 'url' => '/old-learning-tracks/' ),
-		);
-
-		$this->assertSame( 'https://example.test/learning-tracks/', $filter( $block )['attrs']['url'] );
-	}
-
 	public function test_header_contains_members_submenu_with_all_six_links_in_order(): void {
 		$header = file_get_contents( dirname( __DIR__ ) . '/parts/header.html' );
 		$this->assertSame( 1, preg_match( '/<!-- wp:navigation-submenu (.*?)-->(.*?)<!-- \/wp:navigation-submenu -->/s', $header, $matches ) );
@@ -106,15 +38,73 @@ final class ThemeTest extends TestCase {
 			),
 			$GLOBALS['dmbc_theme_test_state']['enqueued'][0]
 		);
-		$this->assertSame(
-			'dmbc-2025-navigation',
-			$GLOBALS['dmbc_theme_test_state']['enqueued_scripts'][0]['handle']
-		);
+		$this->assertEmpty( $GLOBALS['dmbc_theme_test_state']['enqueued_scripts'] );
+		foreach ( array( 'render_block_core/navigation-link', 'render_block_core/navigation-submenu', 'render_block_data' ) as $hook ) {
+			$this->assertArrayNotHasKey( $hook, $GLOBALS['dmbc_theme_test_state']['filters'] );
+		}
 	}
 
 	public function test_theme_setup_does_not_leak_updater_variables_into_global_scope(): void {
 		$this->assertArrayNotHasKey( 'github_api', $GLOBALS );
 		$this->assertArrayNotHasKey( 'update_checker', $GLOBALS );
+	}
+
+	public function test_theme_loads_tools_presentation_in_frontend_and_admin_contexts(): void {
+		$frontend = $GLOBALS['dmbc_theme_test_state']['actions']['wp_enqueue_scripts'][1]['callback'];
+		$frontend();
+		$admin = $GLOBALS['dmbc_theme_test_state']['actions']['admin_enqueue_scripts'][0]['callback'];
+		$admin();
+		$this->assertSame(
+			array( 'dmbc-2025-tools', 'dmbc-2025-tools-admin' ),
+			array_column( $GLOBALS['dmbc_theme_test_state']['enqueued'], 'handle' )
+		);
+		$this->assertSame( array( 'dmbc-2025-style' ), $GLOBALS['dmbc_theme_test_state']['enqueued'][0]['deps'] );
+		foreach ( array( 'dmbc-tools.css', 'dmbc-tools-admin.css' ) as $index => $file ) {
+			$this->assertSame( get_stylesheet_directory_uri() . '/assets/css/' . $file, $GLOBALS['dmbc_theme_test_state']['enqueued'][ $index ]['src'] );
+			$this->assertSame( (string) filemtime( dirname( __DIR__ ) . '/assets/css/' . $file ), $GLOBALS['dmbc_theme_test_state']['enqueued'][ $index ]['version'] );
+		}
+	}
+
+	public function test_theme_inlines_song_list_email_styles_and_preserves_links_and_note_overrides(): void {
+		if ( ! class_exists( WP_HTML_Tag_Processor::class ) ) {
+			$this->markTestSkipped( 'Set WP_CORE_DIR to exercise the real WordPress HTML parser.' );
+		}
+		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['dmbc_tools_email_html'][0]['callback'];
+		$html = '<div class="dmbc-songlist-email"><a class="dmbc-songlist-email-link" href="https://example.test/wp-admin/admin-post.php?action=dmbc_songlist_email_zip&amp;songlist_id=21">Download</a>'
+			. '<ul><li class="dmbc-songlist-email-item dmbc-songlist-email-note" style="color:red;">Break</li></ul></div>';
+		$result = $filter( $html );
+		$tags = new WP_HTML_Tag_Processor( $result );
+		$this->assertTrue( $tags->next_tag( 'DIV' ) );
+		$this->assertStringContainsString( 'max-width:720px;', $tags->get_attribute( 'style' ) );
+		$this->assertTrue( $tags->next_tag( 'A' ) );
+		$this->assertSame( 'https://example.test/wp-admin/admin-post.php?action=dmbc_songlist_email_zip&songlist_id=21', $tags->get_attribute( 'href' ) );
+		$this->assertStringContainsString( 'text-decoration:underline;', $tags->get_attribute( 'style' ) );
+		$this->assertTrue( $tags->next_tag( 'LI' ) );
+		$this->assertStringContainsString( 'margin-bottom:8px;', $tags->get_attribute( 'style' ) );
+		$this->assertStringContainsString( 'white-space:pre-line;', $tags->get_attribute( 'style' ) );
+		$this->assertStringContainsString( 'color:red;', $tags->get_attribute( 'style' ) );
+		$this->assertSame( '<p><a href="/other/">Other</a></p>', $filter( '<p><a href="/other/">Other</a></p>' ) );
+	}
+
+	public function test_theme_preserves_member_email_table_layout_and_supplies_global_styles(): void {
+		if ( ! class_exists( WP_HTML_Tag_Processor::class ) ) {
+			$this->markTestSkipped( 'Set WP_CORE_DIR to exercise the real WordPress HTML parser.' );
+		}
+		$filter = $GLOBALS['dmbc_theme_test_state']['filters']['dmbc_tools_email_html'][0]['callback'];
+		$result = $filter( '<!DOCTYPE html><html><head></head><body class="dmbc-member-email"><table role="presentation" class="dmbc-member-email-table dmbc-member-email-layout"><tr><td class="dmbc-member-email-padding"><h1 class="dmbc-member-email-title">Practice</h1></td></tr></table></body></html>' );
+		$this->assertStringContainsString( '<style>' . wp_get_global_stylesheet() . '</style>', $result );
+		$tags = new WP_HTML_Tag_Processor( $result );
+		$this->assertTrue( $tags->next_tag( 'TABLE' ) );
+		$this->assertSame( '100%', $tags->get_attribute( 'width' ) );
+		$this->assertSame( '0', $tags->get_attribute( 'cellpadding' ) );
+		$this->assertSame( '0', $tags->get_attribute( 'cellspacing' ) );
+		$this->assertStringContainsString( 'max-width:760px;', $tags->get_attribute( 'style' ) );
+		$this->assertTrue( $tags->next_tag( 'TD' ) );
+		$this->assertSame( 'center', $tags->get_attribute( 'align' ) );
+		$this->assertStringContainsString( 'padding:24px;', $tags->get_attribute( 'style' ) );
+		$this->assertTrue( $tags->next_tag( 'H1' ) );
+		$this->assertStringContainsString( 'font-size:40px;', $tags->get_attribute( 'style' ) );
+		$this->assertStringContainsString( '>Practice</h1>', $result );
 	}
 
 	public function test_theme_registers_scheduled_updates_with_wordpress_theme_updates(): void {
@@ -160,12 +150,4 @@ final class ThemeTest extends TestCase {
 		}
 	}
 
-	private function render_members_link( string $content = '<a href="/account/">Members Only</a>' ): string {
-		$block = array( 'attrs' => array( 'label' => 'Members Only' ) );
-		return $this->navigation_filter()( $content, $block );
-	}
-
-	private function navigation_filter(): callable {
-		return $GLOBALS['dmbc_theme_test_state']['filters']['render_block_core/navigation-link'][0]['callback'];
-	}
 }
