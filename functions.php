@@ -48,6 +48,10 @@ function init(): void {
 	\add_action( 'admin_enqueue_scripts', __NAMESPACE__ . '\enqueue_tools_admin_styles' );
 	\add_filter( 'dmbc_tools_email_html', __NAMESPACE__ . '\style_tools_email' );
 
+	\add_filter( 'tec_views_v2_subscribe_link_ics_visibility', function ( $show ) {
+    	return is_singular( 'tribe_events' ) ? true : $show;
+	}, 20 );
+
 }
 
 init();
