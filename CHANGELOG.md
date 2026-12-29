@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.1 - 2026-12-29
+
+- b5b1e4f chore: release v1.2.1
+- 38642cc Merge pull request #12 from zagrev/add-download-ics-file
+- 41d8fdc added export .ics file to events
+
 ## 1.2 - 2026-12-15
 
 - 09d107d Merge pull request #11 from zagrev/move-styling-to-theme
