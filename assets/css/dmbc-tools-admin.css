@@ -49,7 +49,7 @@
 	justify-self: start;
 }
 
-.dmbc-mailserver td .button + .button {
+.dmbc-mailserver td .button+.button {
 	margin-left: 4px;
 }
 
@@ -210,6 +210,19 @@
 
 .dmbc-ticket-totals {
 	margin: 12px 0;
+}
+
+.dmbc-ticket-print-actions form,
+.dmbc-donation-actions form {
+	display: flex;
+	align-items: center;
+}
+
+.dmbc-ticket-print-actions label,
+.dmbc-donation-actions label {
+	margin-left: 1.0rem;
+	margin-right: 0.3rem;
+	font-weight: bold;
 }
 
 @media print {
