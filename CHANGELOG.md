@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.3 - 2027-01-01
+
+- 11401b3 chore: release v1.2.3
+- 624f8de Merge pull request #14 from zagrev/fix-ticket-action-layout
+- cb1816f added theme preview icon
+
 ## 1.2.2 - 2027-01-01
 
 - 133cf86 chore: release v1.2.2
