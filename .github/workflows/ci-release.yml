@@ -182,7 +182,7 @@ jobs:
           TAG: ${{ github.event_name == 'release' && github.event.release.tag_name || needs.prepare-release.outputs.tag }}
         run: |
           mkdir -p package/dmbc-2025 dist
-          cp style.css theme.json functions.php README.md CHANGELOG.md package/dmbc-2025/
+          cp style.css theme.json functions.php README.md CHANGELOG.md screenshot.png package/dmbc-2025/
           cp -R assets includes parts templates package/dmbc-2025/
           cp -R vendor package/dmbc-2025/
           ZIP_FILE="dmbc-2025-${TAG}.zip"
