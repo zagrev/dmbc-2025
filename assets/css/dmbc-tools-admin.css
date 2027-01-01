@@ -212,14 +212,12 @@
 	margin: 12px 0;
 }
 
-.dmbc-ticket-print-actions form,
-.dmbc-donation-actions form {
+.dmbc-filter-actions form {
 	display: flex;
 	align-items: center;
 }
 
-.dmbc-ticket-print-actions label,
-.dmbc-donation-actions label {
+.dmbc-filter-actions label {
 	margin-left: 1.0rem;
 	margin-right: 0.3rem;
 	font-weight: bold;
