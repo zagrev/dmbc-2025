@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.2.2 - 2027-01-01
+
+- 133cf86 chore: release v1.2.2
+- fa24d3f Merge pull request #13 from zagrev/fix-ticket-action-layout
+- 8b7f2b6 de-duplicated the filter actions to make css more straighforward
+- 87a607a fixed action buttons layout on tickets and donations pages
+
 ## 1.2.1 - 2026-12-29
 
 - b5b1e4f chore: release v1.2.1
