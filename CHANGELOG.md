@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.2.4 - 2027-01-01
+
+- ec33c68 chore: release v1.2.4
+- 0c3b6fb Merge pull request #15 from zagrev/fix-ticket-action-layout
+- f30dc8f added screenshot to package
+
 ## 1.2.3 - 2027-01-01
 
 - 11401b3 chore: release v1.2.3
